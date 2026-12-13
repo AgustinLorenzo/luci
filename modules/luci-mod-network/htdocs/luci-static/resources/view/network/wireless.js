@@ -415,7 +415,9 @@ var CBIWifiFrequencyValue = form.Value.extend({
 				'': [ '', '-', { available: true } ],
 				'n': [
 					'HT20', '20 MHz', { available: htmodelist.HT20 },
-					'HT40', '40 MHz', { available: htmodelist.HT40 }
+					'HT40', '40 MHz', { available: htmodelist.HT40 },
+					'VHT20', '20 MHz QAM-256', { available: htmodelist.VHT20 },
+					'VHT40', '40 MHz QAM-256', { available: htmodelist.VHT40 }
 				],
 				'ac': [
 					'VHT20', '20 MHz', { available: htmodelist.VHT20 },
@@ -538,6 +540,7 @@ var CBIWifiFrequencyValue = form.Value.extend({
 		const hwval = uci.get('wireless', section_id, 'hwmode');
 		const chval = uci.get('wireless', section_id, 'channel');
 		const bandval = uci.get('wireless', section_id, 'band');
+		const cfgband = hwval != null ? (/a/.test(hwval) ? '5g' : '2g') : bandval;
 
 		this.setValues(mode, this.modes);
 
@@ -546,6 +549,8 @@ var CBIWifiFrequencyValue = form.Value.extend({
 			mode.value = 'be';		
 		else if (/HE20|HE40|HE80|HE160/.test(htval))
 			mode.value = 'ax';
+		else if (/VHT20|VHT40/.test(htval) && cfgband == '2g')
+			mode.value = 'n';
 		else if (/VHT20|VHT40|VHT80|VHT160/.test(htval))
 			mode.value = 'ac';
 		else if (/HT20|HT40/.test(htval))
